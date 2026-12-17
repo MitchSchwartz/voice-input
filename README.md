@@ -1,4 +1,4 @@
-> **Modified version.** This is not the official FUTO Voice Input. It adds settings to return to the previous keyboard when the voice panel is closed or tapped, matches the panel to the keyboard height, and installs under a separate app id.
+> **Modified version.** This is not the official FUTO Voice Input. It adds a setting to return to the previous keyboard when the voice panel is closed, and installs under a separate app id.
 
 # FUTO Voice Input
 
