@@ -137,6 +137,13 @@
                 android:resource="@xml/recognition_service" />
         </service>
         -->
+        <receiver
+            android:name=".KeyboardHeightReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.futo.voiceinput.KEYBOARD_HEIGHT" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

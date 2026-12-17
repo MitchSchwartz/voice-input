@@ -96,6 +96,7 @@ suspend fun <T> Context.setSetting(key: SettingsKey<T>, value: T) {
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 val ENABLE_SOUND = SettingsKey(booleanPreferencesKey("enable_sounds"), true)
 val SWITCH_BACK_ON_HIDE = SettingsKey(booleanPreferencesKey("switch_back_on_hide"), true)
+val KEYBOARD_HEIGHT_PX = SettingsKey(intPreferencesKey("keyboard_height_px"), 0)
 val ENABLE_ANIMATIONS = SettingsKey(booleanPreferencesKey("enable_animations"), true)
 val VERBOSE_PROGRESS = SettingsKey(booleanPreferencesKey("verbose_progress"), false)
 val DISALLOW_SYMBOLS = SettingsKey(booleanPreferencesKey("disallow_symbols"), true)

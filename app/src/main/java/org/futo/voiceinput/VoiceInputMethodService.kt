@@ -63,6 +63,9 @@ import org.futo.voiceinput.settings.pages.OptionalWindowNotice
 import org.futo.voiceinput.settings.setSetting
 import org.futo.voiceinput.settings.SWITCH_BACK_ON_HIDE
 import org.futo.voiceinput.settings.getSetting
+import org.futo.voiceinput.settings.KEYBOARD_HEIGHT_PX
+import org.futo.voiceinput.settings.useDataStore
+import androidx.compose.ui.platform.LocalConfiguration
 import org.futo.voiceinput.shared.ModelDoesNotExistException
 import org.futo.voiceinput.shared.RecognizerView
 import org.futo.voiceinput.shared.RecognizerViewListener
@@ -94,8 +97,19 @@ fun RecognizerInputMethodWindow(switchBack: (() -> Unit)? = null, allowClick: Bo
             val icon = painterResource(id = R.drawable.futo_o)
             val bgIconTint = MaterialTheme.colorScheme.outline
 
+            // Match the keyboard's height when it told us one that is big enough for the panel.
+            val heightPx = useDataStore(KEYBOARD_HEIGHT_PX).value
+            val height = with(LocalDensity.current) { heightPx.toDp() }
+            val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+            val matchKeyboard = height >= 240.dp && height <= screenHeight * 0.7f
+            val sizing = if (matchKeyboard) {
+                Modifier.height(height)
+            } else {
+                Modifier.padding(bottom = 64.dp)
+            }
+
             Column(
-                modifier = Modifier.padding(0.dp, 0.dp, 0.dp, 64.dp).drawBehind {
+                modifier = sizing.drawBehind {
                     with(icon) {
                         translate(left = -icon.intrinsicSize.width/2, top = -icon.intrinsicSize.height/2) {
                             translate(left = size.width / 3, top = size.height / 2) {
@@ -132,13 +146,12 @@ fun RecognizerInputMethodWindow(switchBack: (() -> Unit)? = null, allowClick: Bo
                     }
                 }
 
-                Box(modifier = Modifier.padding(12.dp)) {
-                    
-                }
+                if (matchKeyboard) Spacer(Modifier.weight(1.0f)) else Spacer(Modifier.height(24.dp))
 
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     content()
                 }
+                if (matchKeyboard) Spacer(Modifier.weight(1.0f))
                 Spacer(Modifier.height(navBarHeight()))
             }
         }
