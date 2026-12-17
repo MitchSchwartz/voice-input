@@ -1,3 +1,5 @@
+> **Modified version.** This is not the official FUTO Voice Input. It adds a setting to return to the previous keyboard when the voice panel is closed, and installs under a separate app id.
+
 # FUTO Voice Input
 
 FUTO Voice Input is an application that lets you do speech-to-text on Android, integrating with third party keyboards or apps that use the generic speech-to-text APIs.

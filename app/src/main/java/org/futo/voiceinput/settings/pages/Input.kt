@@ -24,6 +24,7 @@ import org.futo.voiceinput.settings.ScreenTitle
 import org.futo.voiceinput.settings.SettingToggleDataStore
 import org.futo.voiceinput.settings.SettingsRootList
 import org.futo.voiceinput.settings.SettingsViewModel
+import org.futo.voiceinput.settings.SWITCH_BACK_ON_HIDE
 import org.futo.voiceinput.settings.Tip
 import org.futo.voiceinput.settings.TipKind
 import org.futo.voiceinput.settings.useDataStore
@@ -67,6 +68,11 @@ fun InputScreen(
         SettingToggleDataStore(
             stringResource(R.string.request_audio_focus),
             REQUEST_AUDIO_FOCUS
+        )
+
+        SettingToggleDataStore(
+            stringResource(R.string.switch_back_on_hide),
+            SWITCH_BACK_ON_HIDE
         )
 
         Spacer(modifier = Modifier.height(32.dp))

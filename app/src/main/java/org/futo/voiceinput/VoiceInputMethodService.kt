@@ -61,6 +61,8 @@ import kotlinx.coroutines.launch
 import org.futo.voiceinput.settings.PREFER_BT_MIC
 import org.futo.voiceinput.settings.pages.OptionalWindowNotice
 import org.futo.voiceinput.settings.setSetting
+import org.futo.voiceinput.settings.SWITCH_BACK_ON_HIDE
+import org.futo.voiceinput.settings.getSetting
 import org.futo.voiceinput.shared.ModelDoesNotExistException
 import org.futo.voiceinput.shared.RecognizerView
 import org.futo.voiceinput.shared.RecognizerViewListener
@@ -188,23 +190,38 @@ class VoiceInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private var pendingPostText = ""
     private var composingStartPos = -100
 
-    fun initRecognizerView() {
-        val cancelSelf = {
-            needsInitialization = true
-            recognizer?.reset()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                if (!switchToPreviousInputMethod()) {
-                    switchToNextInputMethod(false)
-                }
-            } else {
-                if (!inputMethodManager.switchToLastInputMethod(window.window!!.attributes.token)) {
-                    inputMethodManager.switchToNextInputMethod(
-                        window.window!!.attributes.token,
-                        false
-                    )
-                }
+    // Set once we have asked to leave, so hiding the window afterwards does not switch a
+    // second time (which would bounce straight back to voice input).
+    private var switchedAway = false
+
+    private fun switchBackToKeyboard() {
+        switchedAway = true
+        needsInitialization = true
+        recognizer?.reset()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (!switchToPreviousInputMethod()) {
+                switchToNextInputMethod(false)
+            }
+        } else {
+            if (!inputMethodManager.switchToLastInputMethod(window.window!!.attributes.token)) {
+                inputMethodManager.switchToNextInputMethod(
+                    window.window!!.attributes.token,
+                    false
+                )
             }
         }
+    }
+
+    // Also covers the back gesture, which hides the panel without cancelling.
+    override fun onWindowHidden() {
+        super.onWindowHidden()
+        if (!switchedAway && getSetting(SWITCH_BACK_ON_HIDE)) {
+            switchBackToKeyboard()
+        }
+    }
+
+    fun initRecognizerView() {
+        val cancelSelf = { switchBackToKeyboard() }
         val settings = loadRecognizerSettings()
         recognizer = RecognizerView(
             context = this@VoiceInputMethodService,
@@ -316,6 +333,7 @@ class VoiceInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private var needsInitialization = true
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        switchedAway = false
 
         when (info.inputType and InputType.TYPE_MASK_CLASS) {
             InputType.TYPE_CLASS_NUMBER -> {
