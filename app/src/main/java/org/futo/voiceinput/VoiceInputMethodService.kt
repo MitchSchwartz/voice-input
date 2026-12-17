@@ -64,6 +64,7 @@ import org.futo.voiceinput.settings.setSetting
 import org.futo.voiceinput.settings.SWITCH_BACK_ON_HIDE
 import org.futo.voiceinput.settings.getSetting
 import org.futo.voiceinput.settings.KEYBOARD_HEIGHT_PX
+import org.futo.voiceinput.settings.TAP_RETURNS_TO_KEYBOARD
 import org.futo.voiceinput.settings.useDataStore
 import androidx.compose.ui.platform.LocalConfiguration
 import org.futo.voiceinput.shared.ModelDoesNotExistException
@@ -225,6 +226,19 @@ class VoiceInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         }
     }
 
+    // Leaves at once, keeping whatever text is already in the field. Words still being
+    // processed are dropped.
+    private fun keepTextAndSwitchBack() {
+        currentInputConnection?.let {
+            it.finishComposingText()
+            if (textComposed.isNotEmpty() && pendingPostText.isNotEmpty()) {
+                it.commitText(pendingPostText, 1)
+            }
+        }
+        textComposed = ""
+        switchBackToKeyboard()
+    }
+
     // Also covers the back gesture, which hides the panel without cancelling.
     override fun onWindowHidden() {
         super.onWindowHidden()
@@ -347,6 +361,7 @@ class VoiceInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         switchedAway = false
+        textComposed = ""
 
         when (info.inputType and InputType.TYPE_MASK_CLASS) {
             InputType.TYPE_CLASS_NUMBER -> {
@@ -396,12 +411,13 @@ class VoiceInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         }
         // TODO: Idle state
 
+        val tapReturns = getSetting(TAP_RETURNS_TO_KEYBOARD)
         composeView!!.setContent {
             RecognizerInputMethodWindow(
                 switchBack = { recognizer?.cancel() },
                 onPauseVAD = { recognizer?.inhibitAutoStop(it) },
-                onFinish = { recognizer?.finish() },
-                allowClick = recognizer?.isFinishable?.value ?: false
+                onFinish = { if (tapReturns) keepTextAndSwitchBack() else recognizer?.finish() },
+                allowClick = tapReturns || (recognizer?.isFinishable?.value ?: false)
             ) {
                 recognizer?.Content()
             }

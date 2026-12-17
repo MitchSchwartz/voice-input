@@ -282,4 +282,5 @@
     <string name="help_futo_keyboard_body">Make sure you toggle on \"Disable built-in voice input\" in FUTO Keyboard\'s settings, otherwise the keyboard won\'t trigger this app and none of the options here will change anything.\n\n\You can check for the big O in the background of voice input to tell whether this app is being used or not.</string>
 
     <string name="switch_back_on_hide">Return to keyboard when panel is closed</string>
+    <string name="tap_returns_to_keyboard">Tap panel to return to keyboard at once</string>
 </resources>
